@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Direct Seller Portal | 20-Rank SP Plan</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --blue: #0056d2; --orange: #ff7a00; --orange-hover: #e66e00;
+      --bg: #f1f5f9; --card: #ffffff; --text: #1e293b; --muted: #64748b;
+      --border: #e2e8f0; --green: #16a34a;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; }
+    .hidden { display: none !important; }
+    .auth-wrap { min-height: 100vh; display: flex; flex-direction: column; background: #fff; }
+    .auth-banner { background: var(--orange); color: #fff; padding: 12px 20px; font-weight: 600; font-size: 0.95rem; }
+    .auth-box { max-width: 440px; width: 100%; margin: 28px auto; padding: 24px; }
+    .auth-box h1 { font-size: 1.5rem; margin-bottom: 6px; }
+    .auth-box p { color: var(--muted); font-size: 0.9rem; margin-bottom: 20px; }
+    label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 6px; color: #334155; }
+    input, select, textarea {
+      width: 100%; padding: 11px 13px; border: 1px solid #cbd5e1; border-radius: 8px;
+      margin-bottom: 14px; font-size: 0.94rem; outline: none; background: #fff;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--orange); }
+    .btn-orange { width: 100%; padding: 12px; border: none; border-radius: 8px; background: var(--orange); color: #fff; font-weight: 700; cursor: pointer; }
+    .btn-blue { padding: 8px 14px; border: none; border-radius: 6px; background: var(--blue); color: #fff; font-weight: 600; cursor: pointer; font-size: 0.84rem; }
+    .btn-green { padding: 7px 12px; border: none; border-radius: 6px; background: var(--green); color: #fff; font-weight: 600; cursor: pointer; font-size: 0.82rem; }
+    .auth-switch { text-align: center; margin-top: 14px; font-size: 0.86rem; }
+    .auth-switch a { color: var(--orange); font-weight: 600; cursor: pointer; }
+
+    .app-layout { display: flex; min-height: 100vh; }
+    .sidebar { width: 260px; background: var(--blue); color: #fff; flex-shrink: 0; display: flex; flex-direction: column; transition: transform 0.25s ease; z-index: 100; }
+    .sb-brand { padding: 18px 20px; font-size: 1.15rem; font-weight: 700; border-bottom: 1px solid rgba(255,255,255,0.15); }
+    .sb-user { padding: 16px 20px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid rgba(255,255,255,0.15); }
+    .avatar { width: 44px; height: 44px; border-radius: 50%; background: #e2e8f0; color: var(--blue); display: flex; align-items: center; justify-content: center; font-weight: 700; }
+    .sb-label { padding: 14px 20px 6px; font-size: 0.72rem; letter-spacing: 0.8px; color: rgba(255,255,255,0.7); font-weight: 600; }
+    .nav-item { padding: 11px 20px; display: flex; align-items: center; justify-content: space-between; color: #fff; cursor: pointer; font-size: 0.9rem; }
+    .nav-item:hover, .nav-item.active { background: rgba(255,255,255,0.16); font-weight: 600; }
+
+    .main-area { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+    .topbar { background: #fff; padding: 12px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 50; }
+    .menu-btn { display: none; background: var(--blue); color: #fff; border: none; padding: 7px 11px; border-radius: 6px; font-size: 1.1rem; cursor: pointer; }
+    .content { padding: 18px; max-width: 1120px; width: 100%; margin: 0 auto; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 18px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 18px; margin-bottom: 16px; }
+    .stat-title { font-size: 0.78rem; color: var(--muted); font-weight: 600; text-transform: uppercase; }
+    .stat-num { font-size: 1.5rem; font-weight: 700; margin-top: 6px; }
+    .stat-sub { font-size: 0.78rem; color: var(--green); margin-top: 4px; font-weight: 500; }
+    .prog-bg { background: #e2e8f0; height: 10px; border-radius: 99px; overflow: hidden; margin-top: 6px; }
+    .prog-bar { background: var(--orange); height: 100%; border-radius: 99px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 580px; font-size: 0.85rem; }
+    th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background: #f8fafc; color: #334155; font-weight: 600; }
+    .badge { padding: 3px 9px; border-radius: 99px; font-size: 0.74rem; font-weight: 600; }
+    .b-green { background: #dcfce7; color: #166534; }
+    .b-amber { background: #fef3c7; color: #92400e; }
+    .tree { text-align: center; overflow-x: auto; padding: 10px; }
+    .node { display: inline-block; padding: 12px 16px; border: 2px solid var(--blue); border-radius: 8px; background: #eff6ff; min-width: 150px; margin: 6px; cursor: pointer; }
+    .node:hover { background: #dbeafe; }
+    .node-row { display: flex; justify-content: center; gap: 20px; margin-top: 18px; flex-wrap: wrap; }
+    .id-card { max-width: 340px; border: 2px solid var(--blue); border-radius: 12px; overflow: hidden; background: #fff; }
+    .id-top { background: var(--blue); color: #fff; padding: 16px; text-align: center; }
+    .id-body { padding: 18px; text-align: center; }
+    .overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 90; }
+    @media (max-width: 820px) {
+      .menu-btn { display: inline-block; }
+      .sidebar { position: fixed; top: 0; left: 0; bottom: 0; transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .overlay.open { display: block; }
+    }
+    #toast { position: fixed; bottom: 20px; right: 20px; background: #0f172a; color: #fff; padding: 12px 18px; border-radius: 8px; z-index: 999; display: none; font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+
+  <div id="authView" class="auth-wrap">
+    <div class="auth-banner">Home / <span id="authBreadcrumb">Login</span></div>
+
+    <div class="auth-box" id="loginFormBox">
+      <h1>Direct Seller Login</h1>
+      <p>Please enter your DS Code & Password</p>
+      <label>DS Code</label><input id="loginId" placeholder="Enter DS CODE (e.g. DS1001 or ADMIN01)" />
+      <label>Password</label><input id="loginPass" type="password" placeholder="Enter your Password" />
+      <button class="btn-orange" onclick="doLogin()">SUBMIT</button>
+      <div class="auth-switch"><a onclick="showAuthBox('forgot')">Forgot Password?</a></div>
+      <div class="auth-switch">New Direct Seller? <a onclick="showAuthBox('reg')">Create An Account</a></div>
+      <p style="margin-top:16px; text-align:center; font-size:0.78rem;">Demo User: <b>DS1001 / 123456</b> | Admin: <b>ADMIN01 / admin123</b></p>
+    </div>
+
+    <div class="auth-box hidden" id="regFormBox">
+      <h1>Create An Account</h1>
+      <p>Register as a new Direct Seller</p>
+      <label>Name :</label><input id="regName" placeholder="Name*" />
+      <label>Mobile No. :</label><input id="regPhone" placeholder="Mobile*" />
+      <label>Sponsor / Upline DS Code :</label><input id="regSponsor" value="DS1001" />
+      <label>Select Leg :</label>
+      <select id="regLeg"><option value="SAO">SAO (Sales Achievement Org)</option><option value="SGO">SGO (Sales Generation Org)</option></select>
+      <label>Password :</label><input id="regPass" type="password" placeholder="Set Password*" />
+      <button class="btn-orange" onclick="doRegister()">REGISTER</button>
+      <div class="auth-switch">Already registered? <a onclick="showAuthBox('login')">Back to Login</a></div>
+    </div>
+
+    <div class="auth-box hidden" id="forgotFormBox">
+      <h1>Forgot Password</h1>
+      <p>Enter your DS Code and registered Mobile Number to request a reset from Admin.</p>
+      <label>DS Code</label><input id="fpId" placeholder="DS1001" />
+      <label>Registered Mobile No.</label><input id="fpPhone" placeholder="9876543210" />
+      <button class="btn-orange" onclick="requestReset()">REQUEST PASSWORD RESET</button>
+      <div class="auth-switch"><a onclick="showAuthBox('login')">Back to Login</a></div>
+    </div>
+  </div>
+
+  <div id="appView" class="app-layout hidden">
+    <div class="overlay" id="overlay" onclick="toggleSidebar(false)"></div>
+    <aside class="sidebar" id="sidebar">
+      <div class="sb-brand">DIRECT SELLER</div>
+      <div class="sb-user">
+        <div class="avatar" id="sbAvatar">SK</div>
+        <div><div id="sbName" style="font-weight:700; font-size:0.95rem;">User</div><div style="font-size:0.75rem; color:#bbf7d0;">● Online</div></div>
+      </div>
+      <div class="sb-label">MAIN NAVIGATION</div>
+      <div id="sbMenu"></div>
+    </aside>
+    <div class="main-area">
+      <header class="topbar">
+        <div style="display:flex; align-items:center; gap:12px;"><button class="menu-btn" onclick="toggleSidebar(true)">☰</button><strong id="pageTitle">Dashboard</strong></div>
+        <button class="btn-blue" onclick="loadDashboard()">Refresh</button>
+      </header>
+      <main class="content" id="contentArea"></main>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbySAWwEWSTfsL0MnymNhEpiL2wrHbdgNS1aV2FPfJncsQ58X8angUEEz_y0JPevWkQS/exec";
+    let state = { user: null, data: null, tab: 'dashboard', activeTree: null };
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const savedUid = localStorage.getItem('ds_mlm_uid');
+      if (savedUid) {
+        state.user = { UserID: savedUid };
+        document.getElementById('authView').classList.add('hidden');
+        document.getElementById('appView').classList.remove('hidden');
+        loadDashboard();
+      }
+    });
+
+    function toast(msg) { const t = document.getElementById('toast'); t.innerText = msg; t.style.display = 'block'; setTimeout(() => t.style.display = 'none', 3200); }
+    function showAuthBox(which) {
+      ['login','reg','forgot'].forEach(k => document.getElementById(k+'FormBox').classList.toggle('hidden', k !== which));
+      document.getElementById('authBreadcrumb').innerText = which === 'reg' ? 'Register' : (which === 'forgot' ? 'Forgot Password' : 'Login');
+    }
+    function toggleSidebar(open) { document.getElementById('sidebar').classList.toggle('open', open); document.getElementById('overlay').classList.toggle('open', open); }
+    async function api(payload) { const r = await fetch(API_URL, { method: 'POST', body: JSON.stringify(payload) }); return await r.json(); }
+    function fmt(n) { return '₹' + Number(n || 0).toLocaleString('en-IN'); }
+
+    async function doLogin() {
+      const userId = loginId.value.trim(), password = loginPass.value.trim();
+      if (!userId || !password) return toast('Enter DS Code & Password');
+      toast('Logging in...');
+      try {
+        const res = await api({ action: 'login', userId, password });
+        if (!res.ok) return toast(res.message);
+        state.user = res.user;
+        localStorage.setItem('ds_mlm_uid', res.user.UserID);
+        document.getElementById('authView').classList.add('hidden');
+        document.getElementById('appView').classList.remove('hidden');
+        loadDashboard();
+      } catch (e) { toast('API Error. Check API_URL'); }
+    }
+
+    async function doRegister() {
+      const res = await api({ action: 'register', name: regName.value, phone: regPhone.value, sponsorId: regSponsor.value, uplineId: regSponsor.value, leg: regLeg.value, password: regPass.value });
+      toast(res.message); if (res.ok) { loginId.value = res.newUserId; showAuthBox('login'); }
+    }
+
+    async function requestReset() {
+      const res = await api({ action: 'requestPassReset', userId: fpId.value.trim(), phone: fpPhone.value.trim() });
+      toast(res.message); if (res.ok) showAuthBox('login');
+    }
+
+    async function loadDashboard() {
+      const res = await api({ action: 'getDashboard', userId: state.user.UserID });
+      if (!res.ok) { localStorage.removeItem('ds_mlm_uid'); return location.reload(); }
+      state.data = res; state.user = res.user; state.activeTree = res.tree || null;
+      document.getElementById('sbName').innerText = state.user.Name;
+      document.getElementById('sbAvatar').innerText = state.user.Name.slice(0, 2).toUpperCase();
+      renderMenu(); renderTab();
+    }
+
+    async function expandTree(rootId) {
+      toast('Loading downline of ' + rootId + '...');
+      const res = await api({ action: 'getTree', rootId });
+      if (!res.ok) return toast(res.message);
+      state.activeTree = res.tree;
+      renderTab();
+    }
+
+    function renderMenu() {
+      const isAdmin = state.user.Role === 'ADMIN';
+      const items = isAdmin ? [
+        ['dashboard', 'Dashboard'], ['orders_admin', 'Order Approvals'], ['users', 'Members & KYC'],
+        ['pass_resets', 'Password Resets'], ['products', 'Products & SP'], ['grievances_admin', 'Grievances Reply'],
+        ['notices', 'Public Notice'], ['bonanza', '20 Rank Plan'], ['closing', 'Wednesday Closing'], ['logout', 'Logout']
+      ] : [
+        ['dashboard', 'Dashboard'], ['profile', 'My Profile / KYC'], ['genealogy', 'Genealogy Tree'],
+        ['order', 'Order Form'], ['account', 'Statement / Payouts'], ['bonanza', 'Trip / Bonanza (20 Ranks)'],
+        ['grievance', 'Grievance'], ['password', 'Change Password'], ['achievers', 'Company Achievers'],
+        ['idcard', 'ID Card'], ['notices', 'Public Notice'], ['logout', 'Logout']
+      ];
+      document.getElementById('sbMenu').innerHTML = items.map(([id, label]) =>
+        `<div class="nav-item ${state.tab === id ? 'active' : ''}" onclick="goTab('${id}', '${label}')"><span>${label}</span><span>›</span></div>`
+      ).join('');
+    }
+
+    function goTab(id, label) {
+      if (id === 'logout') { localStorage.removeItem('ds_mlm_uid'); return location.reload(); }
+      state.tab = id; document.getElementById('pageTitle').innerText = label;
+      renderMenu(); renderTab(); toggleSidebar(false);
+    }
+
+    function renderTab() {
+      const c = document.getElementById('contentArea'), d = state.data, u = state.user;
+
+      if (state.tab === 'bonanza') {
+        c.innerHTML = `<div class="card"><h3>20-Rank Income Plan & Tour Packages</h3>
+          <p style="font-size:0.82rem; color:var(--muted); margin:4px 0 12px;">Closing: Wednesday | Payout: Thursday | 100 SP Cap: ₹2,00,000/wk | 52 SP Cap: ₹1,33,000/wk</p>
+          <div class="table-wrap"><table><thead><tr><th>#</th><th>Rank DS</th><th>SAO SP</th><th>SGO SP</th><th>Sales Comm.</th><th>Perf. Comm.</th><th>Total Comm.</th><th>Tour Package</th></tr></thead>
+          <tbody>${d.levels.map(l => `<tr><td>${l.Level_No}</td><td><b>${l.Rank_Name}</b></td><td>${Number(l.Req_SAO_SP).toLocaleString('en-IN')}</td><td>${Number(l.Req_SGO_SP).toLocaleString('en-IN')}</td><td>${fmt(l.Sales_Commission)}</td><td>${fmt(l.Perf_Commission)}</td><td><b>${fmt(l.Total_Commission)}</b></td><td>${l.Tour_Package}</td></tr>`).join('')}</tbody></table></div></div>`;
+        return;
+      }
+
+      if (state.tab === 'notices') {
+        const postForm = u.Role === 'ADMIN' ? `<div class="card"><h3>Post New Public Notice</h3>
+          <input id="nTitle" placeholder="Notice Title" /><textarea id="nMsg" rows="2" placeholder="Notice details..."></textarea>
+          <button class="btn-orange" style="max-width:180px;" onclick="postNotice()">Post Notice</button></div>` : '';
+        c.innerHTML = postForm + `<div class="card"><h3>Public Notices</h3>${d.notices.map(n => `<div style="padding:12px 0; border-bottom:1px solid var(--border);"><b>${n.Title}</b><p style="color:var(--muted); font-size:0.88rem; margin-top:4px;">${n.Message}</p></div>`).join('')}</div>`;
+        return;
+      }
+
+      if (u.Role === 'ADMIN') {
+        if (state.tab === 'dashboard') {
+          c.innerHTML = `<div class="grid-4">
+            <div class="card"><div class="stat-title">Total Members</div><div class="stat-num">${d.allUsers.length - 1}</div></div>
+            <div class="card"><div class="stat-title">Pending Orders</div><div class="stat-num" style="color:var(--orange);">${d.orders.filter(o=>o.Status==='Pending').length}</div></div>
+            <div class="card"><div class="stat-title">Pass Reset Reqs</div><div class="stat-num" style="color:var(--blue);">${d.passResets.filter(r=>r.Status==='Pending').length}</div></div>
+            <div class="card"><div class="stat-title">Total Payouts</div><div class="stat-num">${fmt(d.payouts.reduce((a,b)=>a+Number(b.Net_Payout||0),0))}</div></div>
+          </div>`;
+        } else if (state.tab === 'pass_resets') {
+          c.innerHTML = `<div class="card"><h3>Password Reset Requests</h3><div class="table-wrap"><table>
+            <thead><tr><th>Req ID</th><th>DS Code</th><th>Mobile</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody>${d.passResets.map(r => `<tr><td>${r.ReqID}</td><td>${r.UserID}</td><td>${r.Phone}</td><td><span class="badge ${r.Status==='Completed'?'b-green':'b-amber'}">${r.Status}</span></td>
+            <td>${r.Status==='Pending'?`<button class="btn-green" onclick="resetPass('${r.ReqID}','${r.UserID}')">Reset to 123456</button>`:'Done'}</td></tr>`).join('') || '<tr><td colspan="5">No requests.</td></tr>'}</tbody></table></div></div>`;
+        } else if (state.tab === 'orders_admin') {
+          c.innerHTML = `<div class="card"><h3>Order Approvals</h3><div class="table-wrap"><table>
+            <thead><tr><th>Order ID</th><th>DS Code</th><th>Product</th><th>Qty</th><th>DP</th><th>SP</th><th>Pay Ref</th><th>Action</th></tr></thead>
+            <tbody>${d.orders.map(o => `<tr><td>${o.OrderID}</td><td>${o.UserID}</td><td>${o.ProductName}</td><td>${o.Qty}</td><td>${fmt(o.Total_DP)}</td><td><b>${o.Total_SP}</b></td><td>${o.Payment_Ref||'-'}</td>
+            <td>${o.Status==='Pending'?`<button class="btn-green" onclick="approveOrd('${o.OrderID}')">Approve & Credit SP</button>`:`<span class="badge b-green">${o.Status}</span>`}</td></tr>`).join('')}</tbody></table></div></div>`;
+        } else if (state.tab === 'grievances_admin') {
+          c.innerHTML = `<div class="card"><h3>Grievances & Replies</h3>${d.grievances.map(g => `<div style="padding:14px 0; border-bottom:1px solid var(--border);"><b>${g.TicketID} — ${g.Subject}</b> <span class="badge ${g.Status==='Open'?'b-amber':'b-green'}">${g.Status}</span><p style="font-size:0.86rem; color:var(--muted); margin:4px 0;">From: ${g.UserID} | ${g.Message}</p>${g.Status==='Open'?`<div style="display:flex; gap:8px; margin-top:8px;"><input id="rep_${g.TicketID}" placeholder="Write reply..." style="margin:0;" /><button class="btn-blue" onclick="replyGrv('${g.TicketID}')">Send & Close</button></div>`:`<p style="font-size:0.85rem; color:var(--green);"><b>Reply:</b> ${g.Admin_Reply}</p>`}</div>`).join('') || '<p>No grievances.</p>'}</div>`;
+        } else if (state.tab === 'users') {
+          c.innerHTML = `<div class="card"><h3>Members & KYC</h3><div class="table-wrap"><table><thead><tr><th>DS Code</th><th>Name</th><th>SAO SP</th><th>SGO SP</th><th>Rank</th><th>KYC</th><th>Action</th></tr></thead>
+          <tbody>${d.allUsers.filter(x=>x.Role!=='ADMIN').map(x=>`<tr><td>${x.UserID}</td><td>${x.Name}</td><td>${x.SAO_Total_SP}</td><td>${x.SGO_Total_SP}</td><td>${x.Current_Level}</td><td><span class="badge ${x.KYC_Status==='Verified'?'b-green':'b-amber'}">${x.KYC_Status}</span></td><td>${x.KYC_Status!=='Verified'?`<button class="btn-blue" onclick="verifyKYC('${x.UserID}')">Approve</button>`:'Done'}</td></tr>`).join('')}</tbody></table></div></div>`;
+        } else if (state.tab === 'products') {
+          c.innerHTML = `<div class="card"><h3>Add Product</h3><input id="pName" placeholder="Product Name" /><input id="pMRP" type="number" placeholder="MRP" /><input id="pDP" type="number" placeholder="DP" /><input id="pSP" type="number" placeholder="SP" /><button class="btn-orange" style="max-width:200px;" onclick="addProd()">Save Product</button></div>
+            <div class="card"><h3>Catalog</h3><div class="table-wrap"><table><thead><tr><th>Name</th><th>MRP</th><th>DP</th><th>SP</th></tr></thead><tbody>${d.products.map(p=>`<tr><td>${p.Name}</td><td>${fmt(p.MRP)}</td><td>${fmt(p.DP)}</td><td><b>${p.SP} SP</b></td></tr>`).join('')}</tbody></table></div></div>`;
+        } else if (state.tab === 'closing') {
+          c.innerHTML = `<div class="card"><h3>Wednesday Weekly Closing</h3><button class="btn-orange" style="max-width:240px;" onclick="runClosing()">Run Weekly Closing</button></div>`;
+        }
+        return;
+      }
+
+      if (state.tab === 'dashboard') {
+        const curRank = d.levels.find(l => Number(l.Level_No) === Number(u.Current_Level));
+        const nxt = d.levels.find(l => Number(l.Level_No) === Number(u.Current_Level) + 1) || d.levels[d.levels.length - 1];
+        const saoP = Math.min(100, Math.round((Number(u.SAO_Total_SP) / Number(nxt.Req_SAO_SP)) * 100));
+        const sgoP = Math.min(100, Math.round((Number(u.SGO_Total_SP) / Number(nxt.Req_SGO_SP)) * 100));
+        c.innerHTML = `<div class="grid-4">
+          <div class="card"><div class="stat-title">Current Rank</div><div class="stat-num" style="font-size:1.25rem;">${curRank?curRank.Rank_Name:'Fresher'}</div><div class="stat-sub">Cap: ${fmt(u.Weekly_Capping)}/wk</div></div>
+          <div class="card"><div class="stat-title">SAO Team SP</div><div class="stat-num">${Number(u.SAO_Total_SP).toLocaleString('en-IN')}</div><div class="stat-sub">Carry: ${u.SAO_Unmatched_SP} SP</div></div>
+          <div class="card"><div class="stat-title">SGO Team SP</div><div class="stat-num">${Number(u.SGO_Total_SP).toLocaleString('en-IN')}</div><div class="stat-sub">Carry: ${u.SGO_Unmatched_SP} SP</div></div>
+          <div class="card"><div class="stat-title">Wallet Balance</div><div class="stat-num">${fmt(u.Wallet_Balance)}</div><div class="stat-sub">Total: ${fmt(u.Total_Earned)}</div></div>
+        </div>
+        <div class="card"><h3>Next Target: ${nxt.Rank_Name} (Rank ${nxt.Level_No})</h3>
+          <p style="font-size:0.84rem; color:var(--muted); margin:4px 0 12px;">Total Commission: <b>${fmt(nxt.Total_Commission)}</b> | Tour: ${nxt.Tour_Package}</p>
+          <div style="font-size:0.84rem;">SAO Progress (${u.SAO_Total_SP} / ${nxt.Req_SAO_SP} SP) — ${saoP}%</div><div class="prog-bg"><div class="prog-bar" style="width:${saoP}%"></div></div>
+          <div style="font-size:0.84rem; margin-top:12px;">SGO Progress (${u.SGO_Total_SP} / ${nxt.Req_SGO_SP} SP) — ${sgoP}%</div><div class="prog-bg"><div class="prog-bar" style="width:${sgoP}%"></div></div></div>`;
+      } else if (state.tab === 'genealogy') {
+        const t = state.activeTree || d.tree;
+        const r = t.root, s = t.sao, g = t.sgo;
+        c.innerHTML = `<div class="card tree">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+            <h3>Multi-Level Genealogy Tree</h3>
+            <button class="btn-blue" onclick="expandTree('${u.UserID}')">Reset to My Top</button>
+          </div>
+          <p style="font-size:0.8rem; color:var(--muted); margin-bottom:14px;">Click on any SAO / SGO member box to expand their downline.</p>
+          <div class="node"><b>${r.UserID}</b><br><small>${r.Name}</small><br><span class="badge b-green">${r.Self_SP} SP</span></div>
+          <div class="node-row">
+            <div class="node" ${s?`onclick="expandTree('${s.UserID}')"`:''}><small style="color:var(--blue);font-weight:700;">SAO (Left)</small><br>${s?`<b>${s.UserID}</b><br><small>${s.Name}</small><br><small>Click to expand ›</small>`:'Empty'}</div>
+            <div class="node" ${g?`onclick="expandTree('${g.UserID}')"`:''}><small style="color:var(--blue);font-weight:700;">SGO (Right)</small><br>${g?`<b>${g.UserID}</b><br><small>${g.Name}</small><br><small>Click to expand ›</small>`:'Empty'}</div>
+          </div></div>`;
+      } else if (state.tab === 'order') {
+        c.innerHTML = `<div class="card"><h3>Order Form</h3><input id="payRef" placeholder="Payment UTR / Cash / Reference No." style="max-width:340px;" />
+          <div class="table-wrap"><table><thead><tr><th>Product</th><th>DP</th><th>SP</th><th>Qty & Submit</th></tr></thead>
+          <tbody>${d.products.map(p=>`<tr><td><b>${p.Name}</b></td><td>${fmt(p.DP)}</td><td><b>${p.SP} SP</b></td><td style="display:flex;gap:6px;"><input type="number" id="q_${p.ProductID}" value="1" min="1" style="width:65px;margin:0;padding:6px;" /><button class="btn-blue" onclick="buy('${p.ProductID}')">Order</button></td></tr>`).join('')}</tbody></table></div></div>
+          <div class="card"><h3>My Orders</h3><div class="table-wrap"><table><thead><tr><th>Order ID</th><th>Product</th><th>Qty</th><th>SP</th><th>Status</th></tr></thead>
+          <tbody>${d.orders.map(o=>`<tr><td>${o.OrderID}</td><td>${o.ProductName}</td><td>${o.Qty}</td><td>${o.Total_SP}</td><td><span class="badge ${o.Status==='Approved'?'b-green':'b-amber'}">${o.Status}</span></td></tr>`).join('') || '<tr><td colspan="5">No orders.</td></tr>'}</tbody></table></div></div>`;
+      } else if (state.tab === 'grievance') {
+        c.innerHTML = `<div class="card" style="max-width:500px;"><h3>Raise Grievance</h3><input id="gSub" placeholder="Subject" /><textarea id="gMsg" rows="3" placeholder="Message..."></textarea><button class="btn-orange" onclick="sendGrv()">Submit Ticket</button></div>
+          <div class="card"><h3>My Tickets</h3>${d.grievances.map(g=>`<div style="padding:10px 0; border-bottom:1px solid var(--border);"><b>${g.TicketID}: ${g.Subject}</b> <span class="badge ${g.Status==='Open'?'b-amber':'b-green'}">${g.Status}</span><p style="font-size:0.85rem; color:var(--muted);">${g.Message}</p>${g.Admin_Reply?`<p style="font-size:0.85rem; color:var(--green);"><b>Admin Reply:</b> ${g.Admin_Reply}</p>`:''}</div>`).join('') || '<p>No tickets.</p>'}</div>`;
+      } else if (state.tab === 'profile') {
+        c.innerHTML = `<div class="card" style="max-width:500px;"><h3>My Profile & KYC</h3><p style="font-size:0.85rem; color:var(--muted); margin:6px 0 14px;">DS Code: <b>${u.UserID}</b> | KYC: <span class="badge ${u.KYC_Status==='Verified'?'b-green':'b-amber'}">${u.KYC_Status}</span></p><label>PAN</label><input id="kPAN" value="${u.PAN||''}" /><label>Bank Account</label><input id="kBank" value="${u.Bank_Account||''}" /><label>IFSC</label><input id="kIFSC" value="${u.IFSC||''}" /><button class="btn-orange" onclick="saveKYC()">Update KYC</button></div>`;
+      } else if (state.tab === 'account') {
+        c.innerHTML = `<div class="card"><h3>Payout Statement (Thursday Payouts)</h3><div class="table-wrap"><table><thead><tr><th>ID</th><th>Matched SP</th><th>Sales Comm.</th><th>Perf. Comm.</th><th>TDS</th><th>Admin</th><th>Net ₹</th></tr></thead><tbody>${d.payouts.length?d.payouts.map(p=>`<tr><td>${p.PayoutID}</td><td>${p.Matched_SP}</td><td>${fmt(p.Sales_Commission)}</td><td>${fmt(p.Perf_Commission)}</td><td>${fmt(p.TDS)}</td><td>${fmt(p.Admin_Charge)}</td><td><b>${fmt(p.Net_Payout)}</b></td></tr>`).join(''):'<tr><td colspan="7">No payouts yet.</td></tr>'}</tbody></table></div></div>`;
+      } else if (state.tab === 'password') {
+        c.innerHTML = `<div class="card" style="max-width:420px;"><h3>Change Password</h3><input id="oldP" type="password" placeholder="Old Password" /><input id="newP" type="password" placeholder="New Password" /><button class="btn-orange" onclick="chgPass()">Update Password</button></div>`;
+      } else if (state.tab === 'achievers') {
+        c.innerHTML = `<div class="card"><h3>Company Achievers</h3><div class="table-wrap"><table><thead><tr><th>DS Code</th><th>Name</th><th>Rank Level</th></tr></thead><tbody>${d.achievers.map(a=>`<tr><td>${a.UserID}</td><td>${a.Name}</td><td>Rank ${a.Current_Level}</td></tr>`).join('')}</tbody></table></div></div>`;
+      } else if (state.tab === 'idcard') {
+        const curRank = d.levels.find(l => Number(l.Level_No) === Number(u.Current_Level));
+        c.innerHTML = `<div class="id-card"><div class="id-top"><h3>DIRECT SELLER ID</h3></div><div class="id-body"><div class="avatar" style="margin:0 auto 12px; width:64px; height:64px; font-size:1.5rem;">${u.Name.slice(0,2).toUpperCase()}</div><h3>${u.Name}</h3><p style="color:var(--blue); font-weight:700; margin:4px 0;">${u.UserID}</p><p style="font-size:0.85rem; color:var(--muted);">Rank: ${curRank?curRank.Rank_Name:'Fresher'}<br>Mobile: ${u.Phone}</p><button class="btn-blue" style="margin-top:14px;" onclick="window.print()">Print ID Card</button></div></div>`;
+      }
+    }
+
+    async function saveKYC() { const r = await api({ action:'updateKYC', userId:state.user.UserID, pan:kPAN.value, bankAccount:kBank.value, ifsc:kIFSC.value }); toast(r.message); loadDashboard(); }
+    async function verifyKYC(id) { const r = await api({ action:'verifyKYC', targetUserId:id }); toast(r.message); loadDashboard(); }
+    async function buy(pid) { const r = await api({ action:'placeOrder', userId:state.user.UserID, productId:pid, qty:document.getElementById('q_'+pid).value, payRef:payRef.value }); toast(r.message); loadDashboard(); }
+    async function approveOrd(oid) { const r = await api({ action:'approveOrder', orderId:oid }); toast(r.message); loadDashboard(); }
+    async function resetPass(reqId, targetUserId) { const r = await api({ action:'resetUserPass', reqId, targetUserId, tempPass:'123456' }); toast(r.message); loadDashboard(); }
+    async function addProd() { const r = await api({ action:'addProduct', name:pName.value, mrp:pMRP.value, dp:pDP.value, sp:pSP.value }); toast(r.message); loadDashboard(); }
+    async function runClosing() { toast('Running Closing...'); const r = await api({ action:'runWeeklyClosing' }); toast(r.message); loadDashboard(); }
+    async function sendGrv() { const r = await api({ action:'submitGrievance', userId:state.user.UserID, subject:gSub.value, message:gMsg.value }); toast(r.message); loadDashboard(); }
+    async function replyGrv(tid) { const r = await api({ action:'replyGrievance', ticketId:tid, reply:document.getElementById('rep_'+tid).value }); toast(r.message); loadDashboard(); }
+    async function postNotice() { const r = await api({ action:'postNotice', title:nTitle.value, message:nMsg.value }); toast(r.message); loadDashboard(); }
+    async function chgPass() { const r = await api({ action:'changePassword', userId:state.user.UserID, oldPass:oldP.value, newPass:newP.value }); toast(r.message); }
+  </script>
+</body>
+</html>
